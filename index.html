@@ -28,7 +28,7 @@
 .stadtansicht.bereit img{display:none}
 @media(min-width:981px){.hero-grid{position:relative}.stadtansicht{position:absolute;right:0;top:50%;transform:translateY(-50%);width:45%}}
 @media(max-width:980px){.hero-grid{grid-template-columns:1fr}}
-</style><style>.szenenziele{position:absolute;inset:8px;display:grid;grid-template-columns:auto auto;align-content:space-between;justify-content:space-between;pointer-events:none}.szenenziele a{pointer-events:auto;display:grid;align-content:center;min-height:44px;padding:4px 9px;border-radius:9px;background:#fffffff0;color:#142e42;text-decoration:none;box-shadow:0 2px 10px #10284022}.szenenziele strong{font-size:13px}.szenenziele small{font-size:11px}</style></head>
+</style><style>.szenenziele{position:absolute;inset:0;pointer-events:none;visibility:hidden}.bereit .szenenziele{visibility:visible}.szenenziele a{position:absolute;left:0;top:0;pointer-events:auto;display:grid;line-height:1.12;padding:4px 6px;border-radius:5px;background:#fffffff5;color:#142e42;text-decoration:none;box-shadow:0 1px 5px #142e4233;white-space:nowrap}.szenenziele a:after{content:"";position:absolute;top:100%;left:50%;border:4px solid transparent;border-top-color:white;transform:translateX(-50%)}.szenenziele strong{font-size:clamp(10px,1vw,13px)}.szenenziele small{font-size:clamp(9px,.85vw,11px)}</style></head>
 <body>
 <a class="skip" href="#inhalt">Zum Inhalt springen</a>
 <div class="topline"><div class="shell"><span>Objekt All-In Services · Gerbstedt, Sachsen-Anhalt</span><span>Tel. <a href="tel:+4915562646210">01556 2646210</a> · <a href="mailto:info@objekt-services.com">info@objekt-services.com</a></span></div></div>
@@ -247,6 +247,20 @@ const maus = { x: 0, y: 0 }, glatt = { x: 0, y: 0 };
 addEventListener('pointermove', (e) => { maus.x = e.clientX / innerWidth - .5; maus.y = e.clientY / innerHeight - .5; }, { passive: true });
 let sichtbar = true;
 const uhr = new THREE.Clock();
+const schilder = [
+ ['raeumung',2.4,3.25,2.2], ['betreuung',-3.4,8.6,-2.6],
+ ['garten',5.2,2.1,4.6], ['winter',-2.4,.08,8.1]
+].map(([id,x,y,z])=>({link:huelle.querySelector('a[href="#szene-'+id+'"]'),ort:new THREE.Vector3(x,y,z)}));
+const bildpunkt=new THREE.Vector3();
+function positioniereSchilder(){
+ const w=leinwand.clientWidth,h=leinwand.clientHeight;
+ for(const {link,ort} of schilder){
+  bildpunkt.copy(ort).project(kamera);
+  const x=(bildpunkt.x+1)*w/2,y=(1-bildpunkt.y)*h/2;
+  link.style.transform='translate('+x+'px,'+y+'px) translate(-50%,calc(-100% - 4px))';
+  link.style.zIndex=Math.round((1-bildpunkt.z)*10000);
+ }
+}
 function zeichnen(t) {
   glatt.x += (maus.x - glatt.x) * .04; glatt.y += (maus.y - glatt.y) * .04;
   const w = .6 + t * .05 + glatt.x * .6;
@@ -258,6 +272,7 @@ function zeichnen(t) {
   for (let i = 1; i < a.length; i += 3) { a[i] -= winter ? .02 : .004; if (a[i] < 0) a[i] = 16; }
   tGeo.attributes.position.needsUpdate = true;
   renderer.render(szene, kamera);
+  positioniereSchilder();
 }
 let frame=0, letzte=0, elapsed=0;
 
