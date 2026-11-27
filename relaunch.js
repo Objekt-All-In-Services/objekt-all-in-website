@@ -42,6 +42,17 @@ function createCustomerWizard(){
  function advance(){for(const fld of $$('input,select,textarea',panels[step])){if(!fld.reportValidity())return}show(step+1)}
  back.addEventListener('click',()=>show(step-1));next.addEventListener('click',advance);
  f.addEventListener('submit',event=>{if(step<2){event.preventDefault();event.stopImmediatePropagation();advance()}},true);
+ document.addEventListener('click',event=>{
+   const link=event.target.closest('a[href="#kontakt"]');
+   if(!link || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey)return;
+   const service=link.dataset.leistung;
+   if(!service){show(0);return}
+   const select=f.elements.namedItem('Leistung');
+   select.value=service;
+   if(!select.value){show(0);return}
+   show(1);
+   $('#wizard-label').textContent='Schritt 2 von 3 · '+service+' · Auftrag beschreiben';
+ });
  show(0);
 }
 createCustomerWizard();
