@@ -6,11 +6,30 @@ const factors={wenig:.12,normal:.28,voll:.52,sehrvoll:.72};
 function recalc(){if(!floor||!height||!fill||!result)return;const m=Math.max(0,Math.min(2000,Number(floor.value)||0)),h=Math.max(1,Math.min(5,Number(height.value)||2.5)),f=factors[fill.value]||.28;const value=m*h*f;result.textContent=(Math.round(value*10)/10).toLocaleString('de-DE',{maximumFractionDigits:1})+' m³';const pct=Math.round(f*100);if(fillface)fillface.style.height=pct+'%';if(fillface2)fillface2.style.height=pct+'%';const out=$('#volume-detail');if(out)out.textContent='Unverbindliche Schätzung anhand von Fläche, Raumhöhe und Füllgrad. Die tatsächliche Menge hängt von Möbeln, Demontage und Stapelbarkeit ab.';}
 [floor,height,fill].filter(Boolean).forEach(el=>el.addEventListener('input',recalc));recalc();
 function collect(form){const d=new FormData(form);const lines=[];for(const [k,v] of d.entries()){if(typeof v==='string'&&v.trim())lines.push(k+': '+v.trim())}return lines.join('\n');}
-function mailSubmit(formId,subject){const f=$(formId);if(!f)return;f.addEventListener('submit',e=>{e.preventDefault();if(!f.reportValidity())return;const txt=collect(f);const u='mailto:info@objekt-services.com?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(txt);window.location.href=u;const note=$('.mail-note',f)||$('#mail-note');if(note){note.hidden=false;note.textContent='Dein E-Mail-Programm wird geöffnet. Bitte die E-Mail darin noch absenden. Falls nichts passiert: info@objekt-services.com';}})}
+function mailSubmit(formId,subject){const f=$(formId);if(!f)return;f.addEventListener('submit',async e=>{e.preventDefault();if(!f.reportValidity())return;const txt=collect(f);const u='mailto:info@objekt-services.com?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(txt);const files=Array.from(f.elements.namedItem('Fotos')?.files || []);
+ if(files.length){
+   const note=f.querySelector('.mail-note');
+   note.hidden=false;
+   if(navigator.canShare?.({files})){
+     note.textContent='Wählen Sie Ihre E-Mail-App und senden Sie die Anfrage an info@objekt-services.com.';
+     try{
+       await navigator.share({files,title:subject,text:txt+'\n\nEmpfänger: info@objekt-services.com'});
+       return;
+     }catch(error){if(error.name==='AbortError'){note.textContent='Teilen abgebrochen. Ihre Auswahl ist noch vorhanden.';return}}
+   }
+   const hint='Bitte hängen Sie die ausgewählten Fotos im E-Mail-Programm an: '+files.map(file=>file.name).join(', ');
+   note.textContent=hint;
+   window.location.href=u+encodeURIComponent('\n\n'+hint);
+   return;
+ }
+ window.location.href=u;const note=$('.mail-note',f)||$('#mail-note');if(note){note.hidden=false;note.textContent='Dein E-Mail-Programm wird geöffnet. Bitte die E-Mail darin noch absenden. Falls nichts passiert: info@objekt-services.com';}})}
 function createCustomerWizard(){
  const f=$('#customer-form');if(!f)return;const grid=$('.calc-form',f);if(!grid)return;
  const fields=Array.from(grid.children);if(fields.length<5)return;
- const layouts=[[fields[3]],[fields[4]],[fields[0],fields[1],fields[2]]];
+ const photos=document.createElement('label');
+ photos.className='field wide';
+ photos.innerHTML='Fotos hinzufügen (optional)<input type="file" name="Fotos" accept="image/*" multiple><small>Sie können auch ohne Fotos fortfahren.</small>';
+ const layouts=[[fields[3]],[fields[4],photos],[fields[0],fields[1],fields[2]]];
  const root=document.createElement('div');const head=document.createElement('div');head.className='wizard-head';head.innerHTML='<div class="wizard-label" id="wizard-label">Schritt 1 von 3 · Leistung wählen</div><div class="wizard-track"><div class="wizard-progress" id="wizard-progress"></div></div>';root.appendChild(head);
  const panels=layouts.map(group=>{const el=document.createElement('div');el.className='calc-form wizard-step';group.forEach(field=>el.appendChild(field));root.appendChild(el);return el;});
  const controls=document.createElement('div');controls.className='wizard-controls';
