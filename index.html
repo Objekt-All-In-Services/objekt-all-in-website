@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#071b35"><link rel="icon" type="image/webp" href="/assets/objekt-all-in-logo-transparent.webp?v=20261119">
 <link rel="stylesheet" href="relaunch.css"><link rel="stylesheet" href="mobile-actions.css"><script src="relaunch.js?v=20261119-datenschutz" defer></script>
 <link rel="stylesheet" href="/weather-widget.css?v=20261119-kompakt"><script src="/weather-widget.js?v=20261119" defer></script>
-<script defer src="/raeumplaner.js"></script>
+
 <style>
 #raeumplaner{margin:2rem 0;padding:clamp(1rem,3vw,2rem);background:#faf8f1;color:#162b39;border-radius:18px}
 #raeumplaner h3,#raeumplaner p{color:inherit}
@@ -63,20 +63,16 @@
       <h2>Was soll geräumt werden?</h2>
       <p>Nennen Sie uns den Ort, die Räume und Ihren Wunschtermin. Fotos helfen uns bei der ersten Einschätzung.</p>
       <p>Bei Bedarf vereinbaren wir eine Besichtigung. Danach erhalten Sie ein Angebot für die Räumung und Entsorgung.</p>
-      <div id="raeumplaner" hidden>
-        <h3>3D-Möbelplaner</h3>
-        <p>Wählen Sie ein Möbelstück, passen Sie die Außenmaße an und fügen Sie es Ihrer Liste hinzu.</p>
-        <div class="rp-grid"><div class="rp-preview"><canvas width="720" height="400" aria-label="Räumliche Vorschau des ausgewählten Gegenstands"></canvas><button type="button" data-turn>Ansicht wechseln ↻</button></div>
-        <div class="rp-controls"><label>Gegenstand<select></select></label><div class="rp-fields">
-        <label>Breite (cm)<input type="number" required min="1" max="600" value="200"></label>
-        <label>Tiefe (cm)<input type="number" required min="1" max="600" value="90"></label>
-        <label>Höhe (cm)<input type="number" required min="1" max="400" value="85"></label>
-        <label>Anzahl<input type="number" required min="1" max="999" value="1"></label></div>
-        <button type="button" class="btn dark" data-add>Zur Räumliste hinzufügen</button></div></div>
-        <ul aria-label="Ihre Räumliste"></ul><p>Geschätztes Stellvolumen <strong><output aria-live="polite">0 m³</output></strong></p>
-        <p>Die Schätzung nutzt die Außenmaße jedes Gegenstands. Zerlegen, Stapeln und Hohlräume beeinflussen die tatsächliche Lademenge.</p>
-        <button type="button" class="btn dark" data-copy disabled>Räumliste in die Anfrage übernehmen</button>
-      </div>
+      <div id="raeumplaner">
+<h3>Was steht bei Ihnen zur Räumung?</h3>
+<p>Fotografieren Sie den Raum von der Tür aus. Sie müssen nichts ausmessen. Wählen Sie pro Raum ein Übersichtsbild, damit Gegenstände nur einmal zählen.</p>
+<label>Raumfotos auswählen<input id="raumfotos" type="file" accept="image/*" multiple></label>
+<p id="fotostand" role="status"></p><ul id="fotoliste"></ul>
+<button type="button" class="btn dark" id="fotoanalyse" disabled>Erste Volumenschätzung anzeigen</button>
+<p>Die Vorschau erkennt einige große Möbel und schätzt deren Volumen anhand üblicher Größen. Kleinteile, Schrankinhalte und verdeckte Gegenstände beurteilen wir persönlich anhand Ihrer Fotos.</p>
+<a href="mailto:info@objekt-services.com?subject=Fotoanfrage%20zur%20Entr%C3%BCmpelung" class="btn dark" id="fotomail">Fotos zur persönlichen Prüfung schicken</a>
+<p id="versandhinweis">Bitte hängen Sie Ihre Fotos an die E-Mail an und nennen Sie uns Ort und Wunschtermin.</p>
+</div>
       <a class="btn dark" href="#kontakt">Entrümpelung unverbindlich anfragen ↗</a>
     </div>
   </div>
@@ -307,4 +303,49 @@ function refresh(){cancelAnimationFrame(frame);letzte=0;zeichnen(elapsed);if(!ru
 new IntersectionObserver(([e])=>{sichtbar=e.isIntersecting;refresh()}).observe(huelle);
 document.addEventListener('visibilitychange',refresh);
 refresh();huelle.classList.add('bereit');
+</script><script type="module">
+const input=document.querySelector('#raumfotos'), analyse=document.querySelector('#fotoanalyse'), stand=document.querySelector('#fotostand'), liste=document.querySelector('#fotoliste'), mail=document.querySelector('#fotomail');
+const adresse='info@objekt-services.com';
+let modell, ergebnis='';
+function dateien(){return Array.from(input.files)}
+function aktualisieren(){
+ ergebnis=''; liste.replaceChildren();stand.textContent='';analyse.disabled=!input.files.length;
+ document.querySelector('#versandhinweis').textContent=kannTeilen()?'Wählen Sie Ihre Mail-App und senden Sie die Fotos an '+adresse+'.':'Bitte hängen Sie die Fotos in Ihrer Mail-App an und nennen Sie uns Ort und Wunschtermin.';
+}
+function kannTeilen(){return input.files.length && navigator.canShare?.({files:dateien()})}
+input.addEventListener('change',aktualisieren);
+function laden(url){return new Promise((ok,fehler)=>{const script=document.createElement('script');script.src=url;script.onload=ok;script.onerror=fehler;document.head.append(script)})}
+async function erkenner(){
+ if(!window.tf)await laden('https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.22.0/dist/tf.min.js');
+ if(!window.cocoSsd)await laden('https://cdn.jsdelivr.net/npm/@tensorflow-models/coco-ssd@2.2.3/dist/coco-ssd.min.js');
+ return window.cocoSsd.load({base:'lite_mobilenet_v2'});
+}
+const werte={couch:['Sofa',1.2,3],chair:['Stuhl',.15,.5],bed:['Bett',.7,2.5],'dining table':['Tisch',.5,1.7],refrigerator:['Kühlschrank',.3,1.1],tv:['Fernseher',.04,.25]};
+analyse.onclick=async()=>{
+ input.disabled=analyse.disabled=true;liste.replaceChildren();ergebnis='';stand.textContent='Fotoerkennung wird auf Ihrem Gerät geladen …';
+ let klein=0,gross=0;
+ try{
+ modell??=await erkenner();
+ for(const [index,file] of dateien().entries()){
+ const url=URL.createObjectURL(file), bild=new Image(), zeile=document.createElement('li');
+ try{
+ bild.src=url;await bild.decode();const c=document.createElement('canvas'),f=Math.min(1,800/Math.max(bild.width,bild.height));c.width=Math.max(1,Math.round(bild.width*f));c.height=Math.max(1,Math.round(bild.height*f));c.getContext('2d').drawImage(bild,0,0,c.width,c.height);
+ const funde=await modell.detect(c,50,.55),namen=[];
+ for(const fund of funde){const typ=werte[fund.class];if(typ){namen.push(typ[0]);klein+=typ[1];gross+=typ[2]}}
+ zeile.textContent='Foto '+(index+1)+': '+(namen.join(', ')||'Keine passenden Möbel erkannt. Wir prüfen das Foto gern persönlich.');
+ }catch{zeile.textContent='Foto '+(index+1)+': Automatische Auswertung nicht möglich.'}finally{URL.revokeObjectURL(url)}
+ liste.append(zeile);
+ }
+ const fmt=n=>n.toLocaleString('de-DE',{maximumFractionDigits:2});
+ ergebnis=gross?'Erkannte Möbel zusammen: etwa '+fmt(klein)+' bis '+fmt(gross)+' m³.':'Für diese Fotos ist keine automatische Volumenschätzung möglich.';
+ stand.textContent=ergebnis;
+ }catch{stand.textContent='Die Fotoerkennung konnte nicht geladen werden. Sie können uns die Fotos direkt zur Prüfung schicken.'}
+ finally{input.disabled=false;analyse.disabled=!input.files.length}
+};
+mail.onclick=async e=>{
+ const text='Bitte prüfen Sie meine Fotos zur Entrümpelung. '+ergebnis;
+ mail.href='mailto:'+adresse+'?subject=Fotoanfrage%20zur%20Entr%C3%BCmpelung&body='+encodeURIComponent(text+'\nOrt: \nWunschtermin: ');
+ if(!kannTeilen())return;
+ e.preventDefault();try{await navigator.share({files:dateien(),title:'Fotoanfrage zur Entrümpelung',text:text+' Empfänger: '+adresse})}catch(err){if(err.name!=='AbortError'){stand.textContent='Bitte hängen Sie die Fotos in Ihrer Mail-App an.';location.href=mail.href}}
+};
 </script></body></html>
