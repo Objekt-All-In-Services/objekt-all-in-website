@@ -1,0 +1,4 @@
+User-agent: OAI-SearchBot
+Allow: /
+
+Sitemap: https://objekt-services.com/sitemap.xml
