@@ -46,7 +46,8 @@ function createCustomerWizard(){
  photos.className='field wide';
  photos.innerHTML='Fotos hinzufügen (optional)<input type="file" name="Fotos" accept="image/*" multiple><small>Je nach Mail-App müssen Sie die Fotos später selbst anhängen.</small>';
  const serviceField=f.elements.namedItem('Leistung');
- const details=f.elements.namedItem('Auftragsdetails');
+ const details=f.querySelector('textarea[name="Projekt"]') || f.querySelector('textarea');
+ if(!details || !serviceField)return;
  const placeholder=details.placeholder;
  function updateHint(){
    details.placeholder=serviceField.value==='Ferienwohnungsreinigung'
