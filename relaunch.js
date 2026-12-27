@@ -22,7 +22,7 @@ function mailSubmit(formId,subject){const f=$(formId);if(!f)return;
    try{await navigator.clipboard.writeText(box.value);status.textContent='Text kopiert. Fügen Sie ihn in eine neue E-Mail ein.'}
    catch{box.focus();box.select();status.textContent='Bitte den markierten Text kopieren und in Ihre E-Mail einfügen.'}
  });
- f.addEventListener('submit',async e=>{e.preventDefault();if(!f.reportValidity())return;const txt=collect(f);const u='mailto:info@objekt-services.com?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(txt);const files=Array.from(f.elements.namedItem('Fotos')?.files || []);
+ f.addEventListener('submit',async e=>{e.preventDefault();if(!f.reportValidity())return;const txt=collect(f);const u='mailto:info@objekt-services.com?subject='+encodeURIComponent(subject+' – '+f.elements.namedItem('Leistung').value)+'&body='+encodeURIComponent(txt);const files=Array.from(f.elements.namedItem('Fotos')?.files || []);
  if(files.length){
    const note=f.querySelector('.mail-note');
    note.hidden=false;
@@ -45,6 +45,15 @@ function createCustomerWizard(){
  const photos=document.createElement('label');
  photos.className='field wide';
  photos.innerHTML='Fotos hinzufügen (optional)<input type="file" name="Fotos" accept="image/*" multiple><small>Je nach Mail-App müssen Sie die Fotos später selbst anhängen.</small>';
+ const serviceField=f.elements.namedItem('Leistung');
+ const details=f.elements.namedItem('Auftragsdetails');
+ const placeholder=details.placeholder;
+ function updateHint(){
+   details.placeholder=serviceField.value==='Ferienwohnungsreinigung'
+    ? 'Ort, Wohnfläche, Zimmer und Bäder, erster Gästewechsel, Check-out und Check-in, gewünschte Häufigkeit'
+    : placeholder;
+ }
+ serviceField.addEventListener('change',updateHint);
  const layouts=[[fields[3]],[fields[4],photos],[fields[0],fields[1],fields[2]]];
  const root=document.createElement('div');const head=document.createElement('div');head.className='wizard-head';head.innerHTML='<div class="wizard-label" id="wizard-label">Schritt 1 von 3 · Leistung wählen</div><div class="wizard-track"><div class="wizard-progress" id="wizard-progress"></div></div>';root.appendChild(head);
  const panels=layouts.map(group=>{const el=document.createElement('div');el.className='calc-form wizard-step';group.forEach(field=>el.appendChild(field));root.appendChild(el);return el;});
@@ -54,7 +63,7 @@ function createCustomerWizard(){
  const submit=$('button[type="submit"]',f);controls.append(back,next);if(submit){submit.removeAttribute('style');controls.appendChild(submit)}
  root.appendChild(controls);grid.replaceWith(root);
  let step=0;const labels=['Leistung wählen','Auftrag beschreiben','Kontaktdaten'];
- function show(n){step=Math.max(0,Math.min(2,n));panels.forEach((p,i)=>p.hidden=i!==step);$('#wizard-label').textContent='Schritt '+(step+1)+' von 3 · '+labels[step];$('#wizard-progress').style.width=((step+1)/3*100)+'%';back.hidden=step===0;next.hidden=step===2;if(submit)submit.hidden=step!==2;f.dispatchEvent(new Event('stepchange'))}
+ function show(n){updateHint();labels[1]=serviceField.value+' · Auftrag beschreiben';step=Math.max(0,Math.min(2,n));panels.forEach((p,i)=>p.hidden=i!==step);$('#wizard-label').textContent='Schritt '+(step+1)+' von 3 · '+labels[step];$('#wizard-progress').style.width=((step+1)/3*100)+'%';back.hidden=step===0;next.hidden=step===2;if(submit)submit.hidden=step!==2;f.dispatchEvent(new Event('stepchange'))}
  function advance(){for(const fld of $$('input,select,textarea',panels[step])){if(!fld.reportValidity())return}show(step+1)}
  back.addEventListener('click',()=>show(step-1));next.addEventListener('click',advance);
  f.addEventListener('submit',event=>{if(step<2){event.preventDefault();event.stopImmediatePropagation();advance()}},true);

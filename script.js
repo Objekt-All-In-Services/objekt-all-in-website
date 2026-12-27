@@ -15,6 +15,27 @@
   year.forEach(el => el.textContent = new Date().getFullYear());
   const form = document.querySelector('#contact-form');
   if (form) {
+    const copy=document.createElement('button');
+    copy.type='button';
+    copy.className='btn copy-request';
+    copy.textContent='Anfragetext für Webmail kopieren';
+    const box=document.createElement('textarea');
+    box.readOnly=true;
+    box.hidden=true;
+    box.rows=7;
+    box.style.width='100%';
+    box.setAttribute('aria-label','Anfragetext zum Kopieren');
+    const hint=document.querySelector('#form-note');
+    hint.before(copy,box);
+    copy.addEventListener('click',async()=>{
+      if(!form.reportValidity())return;
+      box.value=Array.from(new FormData(form),([key,val])=>({name:'Name',email:'E-Mail',phone:'Telefon',message:'Anfrage'}[key]+': '+val)).join('\n');
+      box.hidden=false;
+      try{await navigator.clipboard.writeText(box.value);hint.textContent='Text kopiert. Bitte in eine E-Mail an info@objekt-services.com einfügen und absenden.'}
+      catch{box.focus();box.select();hint.textContent='Bitte den markierten Text kopieren und an info@objekt-services.com senden.'}
+    });
+    form.addEventListener('input',()=>{box.hidden=true;box.value='';hint.textContent='Bitte senden Sie die E-Mail in Ihrem Mailprogramm ab.'});
+    form.hidden=false;
     form.addEventListener('submit', event => {
       event.preventDefault();
       if (!form.reportValidity()) return;
@@ -27,7 +48,7 @@
       const body = encodeURIComponent('Name: ' + name + '\nE-Mail: ' + email + '\nTelefon: ' + (phone || 'nicht angegeben') + '\n\nAnfrage:\n' + message);
       window.location.href = 'mailto:info@objekt-services.com?subject=' + subject + '&body=' + body;
       const note = document.querySelector('#form-note');
-      if (note) note.textContent = 'Dein E-Mail-Programm sollte sich jetzt öffnen. Bitte die vorbereitete E-Mail dort noch absenden. Falls nichts passiert, schreibe direkt an info@objekt-services.com.';
+      if (note) note.textContent = 'Ihr E-Mail-Programm sollte sich jetzt öffnen. Bitte senden Sie die Nachricht dort ab. Falls nichts passiert, kopieren Sie den Anfragetext für Webmail.';
     });
   }
 })();
