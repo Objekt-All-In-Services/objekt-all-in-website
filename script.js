@@ -29,26 +29,18 @@
     hint.before(copy,box);
     copy.addEventListener('click',async()=>{
       if(!form.reportValidity())return;
-      box.value=Array.from(new FormData(form),([key,val])=>({name:'Name',email:'E-Mail',phone:'Telefon',message:'Anfrage'}[key]+': '+val)).join('\n');
+      box.value=Array.from(new FormData(form)).filter(([key])=>key!=='website').map(([key,val])=>({name:'Name',email:'E-Mail',phone:'Telefon',message:'Anfrage'}[key]+': '+val)).join('\n');
       box.hidden=false;
       try{await navigator.clipboard.writeText(box.value);hint.textContent='Text kopiert. Bitte in eine E-Mail an info@objekt-services.com einfügen und absenden.'}
       catch{box.focus();box.select();hint.textContent='Bitte den markierten Text kopieren und an info@objekt-services.com senden.'}
     });
-    form.addEventListener('input',()=>{box.hidden=true;box.value='';hint.textContent='Bitte senden Sie die E-Mail in Ihrem Mailprogramm ab.'});
+    form.addEventListener('input',()=>{box.hidden=true;box.value='';hint.textContent='* Pflichtfelder.'});
     form.hidden=false;
     form.addEventListener('submit', event => {
       event.preventDefault();
       if (!form.reportValidity()) return;
-      const values = new FormData(form);
-      const name = (values.get('name') || '').toString().trim();
-      const email = (values.get('email') || '').toString().trim();
-      const phone = (values.get('phone') || '').toString().trim();
-      const message = (values.get('message') || '').toString().trim();
-      const subject = encodeURIComponent('Neue Anfrage über die Webseite von ' + name);
-      const body = encodeURIComponent('Name: ' + name + '\nE-Mail: ' + email + '\nTelefon: ' + (phone || 'nicht angegeben') + '\n\nAnfrage:\n' + message);
-      window.location.href = 'mailto:info@objekt-services.com?subject=' + subject + '&body=' + body;
-      const note = document.querySelector('#form-note');
-      if (note) note.textContent = 'Ihr E-Mail-Programm sollte sich jetzt öffnen. Bitte senden Sie die Nachricht dort ab. Falls nichts passiert, kopieren Sie den Anfragetext für Webmail.';
+      if(window.sendeAnfrage)window.sendeAnfrage(form,hint);
+      else hint.textContent='Direktversand nicht geladen. Bitte kopieren Sie den Text für Webmail.';
     });
   }
 })();

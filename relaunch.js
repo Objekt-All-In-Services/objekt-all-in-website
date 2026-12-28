@@ -5,7 +5,7 @@ const floor=$('#floor'),height=$('#ceiling'),fill=$('#filling'),result=$('#volum
 const factors={wenig:.12,normal:.28,voll:.52,sehrvoll:.72};
 function recalc(){if(!floor||!height||!fill||!result)return;const m=Math.max(0,Math.min(2000,Number(floor.value)||0)),h=Math.max(1,Math.min(5,Number(height.value)||2.5)),f=factors[fill.value]||.28;const value=m*h*f;result.textContent=(Math.round(value*10)/10).toLocaleString('de-DE',{maximumFractionDigits:1})+' m³';const pct=Math.round(f*100);if(fillface)fillface.style.height=pct+'%';if(fillface2)fillface2.style.height=pct+'%';const out=$('#volume-detail');if(out)out.textContent='Unverbindliche Schätzung anhand von Fläche, Raumhöhe und Füllgrad. Die tatsächliche Menge hängt von Möbeln, Demontage und Stapelbarkeit ab.';}
 [floor,height,fill].filter(Boolean).forEach(el=>el.addEventListener('input',recalc));recalc();
-function collect(form){const d=new FormData(form);const lines=[];for(const [k,v] of d.entries()){if(typeof v==='string'&&v.trim())lines.push(k+': '+v.trim())}return lines.join('\n');}
+function collect(form){const d=new FormData(form);const lines=[];for(const [k,v] of d.entries()){if(k!=='website'&&typeof v==='string'&&v.trim())lines.push(k+': '+v.trim())}return lines.join('\n');}
 function mailSubmit(formId,subject){const f=$(formId);if(!f)return;
  const copy=document.createElement('button');
  copy.type='button';copy.className='copy-request';copy.textContent='Anfragetext für Webmail kopieren';
@@ -23,6 +23,7 @@ function mailSubmit(formId,subject){const f=$(formId);if(!f)return;
    catch{box.focus();box.select();status.textContent='Bitte den markierten Text kopieren und in Ihre E-Mail einfügen.'}
  });
  f.addEventListener('submit',async e=>{e.preventDefault();if(!f.reportValidity())return;const txt=collect(f);const u='mailto:info@objekt-services.com?subject='+encodeURIComponent(subject+' – '+f.elements.namedItem('Leistung').value)+'&body='+encodeURIComponent(txt);const files=Array.from(f.elements.namedItem('Fotos')?.files || []);
+ if(!files.length&&window.sendeAnfrage)return window.sendeAnfrage(f,f.querySelector('.mail-note'));
  if(files.length){
    const note=f.querySelector('.mail-note');
    note.hidden=false;
@@ -44,7 +45,7 @@ function createCustomerWizard(){
  const fields=Array.from(grid.children);if(fields.length<5)return;
  const photos=document.createElement('label');
  photos.className='field wide';
- photos.innerHTML='Fotos hinzufügen (optional)<input type="file" name="Fotos" accept="image/*" multiple><small>Je nach Mail-App müssen Sie die Fotos später selbst anhängen.</small>';
+ photos.innerHTML='Fotos hinzufügen (optional)<input type="file" name="Fotos" accept="image/*" multiple><small>Mit Fotos versenden Sie über Ihre Mail-App. Bitte prüfen Sie dort die Anhänge.</small>';
  const serviceField=f.elements.namedItem('Leistung');
  const details=f.querySelector('textarea[name="Projekt"]') || f.querySelector('textarea');
  if(!details || !serviceField)return;
