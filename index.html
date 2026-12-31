@@ -40,6 +40,123 @@ article.service .service-content a:focus-visible{outline:3px solid #105a83;outli
 @media(max-width:780px){.field :is(input,textarea,select){font-size:16px}.field,.contact-form,.calc-form>*{min-width:0}}
 </style><script defer src="/kontaktwege.js"></script></head>
 <body>
+<script id="oas-jahreswechsel-2027">
+(() => {
+  // German local midnight (CET). No markup or animation outside the event.
+  const start = Date.parse('2026-12-31T00:00:00+01:00');
+  const midnight = Date.parse('2027-01-01T00:00:00+01:00');
+  const end = Date.parse('2027-01-02T00:00:00+01:00');
+  const now = Date.now();
+  if (now < start || now >= end || location.hash || !HTMLElement.prototype.attachShadow) return;
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const host = document.createElement('div');
+  const root = host.attachShadow({mode:'open'});
+  root.innerHTML = `
+    <style>
+      :host{position:fixed;inset:0;z-index:2147483647;display:grid;place-items:center;overflow:hidden;
+        background:radial-gradient(ellipse at 50% 110%,#124c71,transparent 58%),linear-gradient(#030c20,#081e3a);
+        text-align:center;color:#fff;font-family:system-ui,sans-serif;animation:out .45s 4.65s both}
+      canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+      section{position:relative;width:96%;text-shadow:0 2px 18px #03132e;animation:rise .75s .85s both}
+      small{display:block;color:#ffdd97;letter-spacing:.19em;font-size:clamp(10px,1.3vmin,16px);font-weight:700;text-transform:uppercase}
+      small:after{content:"";display:block;width:75px;height:1px;background:#dcb773;margin:2.5vmin auto 3vmin}
+      strong{display:block;font:normal min(6vw,4.2vh,36px)/1.3 Georgia,serif}
+      b{display:block;font:italic min(10.7vw,10vh,98px)/1.09 Georgia,serif;color:#ffe1a3;margin:.12em 0 .28em}
+      span{font-size:min(5.2vw,4vh,30px);letter-spacing:.035em}
+      button{position:absolute;left:50%;transform:translateX(-50%);white-space:nowrap;bottom:max(5vh,env(safe-area-inset-bottom));border:1px solid #ffffff85;border-radius:40px;
+        padding:0 22px;min-height:44px;background:#041733aa;color:white;cursor:pointer;font:600 14px system-ui}
+      button:hover,button:focus-visible{background:#ffdf98;color:#071b35}
+      @keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+      @keyframes out{to{opacity:0;visibility:hidden}}
+      @media(prefers-reduced-motion:reduce){:host,section{animation:none}}
+      @media print{:host{display:none}}
+    </style>
+    <canvas aria-hidden="true"></canvas>
+    <section role="status"><small>Objekt All-In Services</small><strong>Wir wünschen</strong><b></b><span>Bleibt gesund!</span></section>
+    <button type="button">Zur Website &nbsp; →</button>`;
+  function greet(){
+    root.querySelector('b').innerHTML = Date.now() < midnight
+      ? 'einen guten Rutsch<br>ins neue Jahr!' : 'ein frohes<br>neues Jahr!';
+  }
+  greet();
+  let frame, switchTimer;
+  function close(){
+    cancelAnimationFrame(frame);
+    clearTimeout(switchTimer);
+    document.removeEventListener('keydown',key,true);
+    window.removeEventListener('pagehide',close);
+    window.removeEventListener('hashchange',close);
+    host.remove();
+  }
+  function key(e){ if(e.key==='Escape'||e.key==='Tab') close(); }
+  setTimeout(close, Math.min(reduced ? 3200 : 5100, end-now));
+  if(now < midnight && midnight-now < 5100) switchTimer=setTimeout(greet,midnight-now);
+  host.onclick=close;
+  document.addEventListener('keydown',key,true);
+  window.addEventListener('hashchange',close);
+  window.addEventListener('pagehide',close);
+  document.body.prepend(host);
+  if(reduced) return;
+  const canvas=root.querySelector('canvas'), ctx=canvas.getContext('2d');
+  if(!ctx) return;
+  const random=Math.random, tau=2*Math.PI;
+  const stars=Array.from({length:135},()=>[random(),random(),random()]);
+  const shells=[
+    [.24,.22,.52,'#ffc45c'],[.76,.18,.81,'#7ddcff'],[.52,.12,1.18,'#ffcb71'],
+    [.09,.68,1.67,'#8adfff'],[.91,.64,2.03,'#ffb665'],[.32,.19,2.67,'#ffcb66'],
+    [.70,.24,3.05,'#8bdcff'],[.50,.10,3.51,'#ffd688']
+  ].map(([x,y,at,color])=>({x,y,at,color,sparks:Array.from({length:112},(_,i)=>{
+    const a=i*tau/112+random()*.06, speed=(i%3===0 ? .52 : 1)*(.73+.32*random());
+    return [Math.cos(a)*speed,Math.sin(a)*speed,1.05+random()*.94,random()*7];
+  })}));
+  const begin=performance.now();
+  let w,h;
+  function paint(time){
+    const t=(time-begin)/1000;
+    if(!host.isConnected || t>5.1) return;
+    if(w!==host.clientWidth || h!==host.clientHeight){
+      w=host.clientWidth; h=host.clientHeight;
+      const scale=Math.min(1.6,window.devicePixelRatio||1);
+      canvas.width=w*scale; canvas.height=h*scale;
+      ctx.scale(scale,scale);ctx.lineCap='round';ctx.globalCompositeOperation='lighter';
+    }
+    ctx.clearRect(0,0,w,h);
+    const size=Math.min(w,h,920);
+    ctx.fillStyle='#ffedcd';
+    for(const [x,y,a] of stars){ctx.globalAlpha=.37+.23*Math.sin(t*2+a*tau);ctx.fillRect(x*w,y*h,1+a,1+a)}
+    function line(x,y,u,v,c,width){
+      ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(u,v);ctx.lineWidth=width;ctx.strokeStyle=c;ctx.stroke();
+    }
+    for(const s of shells){
+      const age=t-s.at, x=w*s.x,y=h*s.y;
+      if(age<-.52 || age>2)continue;
+      if(age<0){
+        const q=-age/.52, py=y+(h-y)*q*q;
+        for(let i=0;i<14;i++){
+          ctx.globalAlpha=(14-i)/16;
+          line(x,py+i*4,x,py+i*4+4,s.color,2-i*.1);
+        }
+        continue;
+      }
+      const glow=ctx.createRadialGradient(x,y,0,x,y,size*.18+1);
+      glow.addColorStop(0,s.color);glow.addColorStop(1,'transparent');
+      ctx.globalAlpha=.63*Math.exp(-age*5);ctx.fillStyle=glow;ctx.fillRect(0,0,w,h);
+      const radius=a=>size*.25*(1-Math.exp(-a*2.35));
+      const prev=Math.max(0,age-.048),r=radius(age),r0=radius(prev);
+      for(const [dx,dy,life,seed] of s.sparks){
+        if(age>=life)continue;
+        const u=x+dx*r,v=y+dy*r+size*.055*age*age;
+        ctx.globalAlpha=Math.min(1,1.6*(1-age/life))*(.8+.2*Math.cos(seed+age*18));
+        line(x+dx*r0,y+dy*r0+size*.055*prev*prev,u,v,s.color,1.45);
+        ctx.fillStyle='#fff4c9';ctx.fillRect(u,v,1.6,1.6);
+      }
+    }
+    frame=requestAnimationFrame(paint);
+  }
+  frame=requestAnimationFrame(paint);
+})();
+</script>
+
 <a class="skip" href="#inhalt">Zum Inhalt springen</a>
 <div class="topline kontaktleiste"><div class="shell"><a href="tel:+4915562646210">0155 62646210</a><a href="mailto:info@objekt-services.com">info@objekt-services.com</a></div></div>
 <header class="header"><div class="shell nav">
