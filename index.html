@@ -121,34 +121,20 @@ observer.observe(el.parentElement)})();
 <nav class="mobile-action-bar" aria-label="Schnellkontakt"><a class="mobile-call" href="tel:+4915562646210" aria-label="Objekt All-In Services anrufen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h4l2 5-2.5 2a16 16 0 0 0 5.5 5.5L16 13l5 2v4a2 2 0 0 1-2 2C10 21 3 14 3 5a2 2 0 0 1 2-2Z"/></svg><span>Anrufen</span></a><a class="mobile-inquiry" href="#kontakt" aria-label="Zur unverbindlichen Anfrage">Anfrage</a></nav><script type="module">
 // 3D-Szene für die Startseite: ein kleines Viertel mit Bürotürmen, Wohnhaus, Bäumen und goldenem Ring.
 // Bewegt sich ruhig, folgt der Maus, pausiert außerhalb des Bildes. Eigene Gestaltung, keine fremden Modelle.
-const sceneBox=document.getElementById('stadt3d').parentElement;
-if(matchMedia('(max-width: 760px), (prefers-reduced-motion: reduce)').matches || navigator.connection?.saveData){
-  const launch=document.createElement('button');
-  launch.type='button';
-  launch.className='btn dark';
-  launch.style.cssText='position:absolute;bottom:1rem;left:50%;transform:translateX(-50%);white-space:nowrap;z-index:3';
-  launch.textContent='3D-Ansicht starten';
-  sceneBox.append(launch);
-  launch.addEventListener('click',async()=>{
-    launch.disabled=true;
-    launch.textContent='Ansicht lädt …';
-    try{await startScene(); launch.remove()}
-    catch{launch.textContent='3D-Ansicht nicht verfügbar'}
-  },{once:true});
-}else{
-  startScene().catch(()=>{ /* Das Titelbild bleibt sichtbar. */ });
-}
+// Automatisch auf allen Bildschirmgrößen starten. Bei fehlendem WebGL bleibt das Titelbild.
+startScene().catch(()=>document.getElementById('stadt3d').parentElement.classList.remove('bereit'));
 async function startScene(){
 const THREE=await import('https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js');
 
 const leinwand = document.getElementById('stadt3d');
 const huelle = leinwand.parentElement;
-const ruhig = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const bewegung = matchMedia('(prefers-reduced-motion: reduce)');
+const mobil = matchMedia('(max-width: 760px)').matches || navigator.connection?.saveData;
 const monat = new Date().getMonth() + 1;
 const winter = [11, 12, 1, 2, 3].includes(monat);
 
 const renderer = new THREE.WebGLRenderer({ canvas: leinwand, antialias: true, alpha: true, powerPreference: 'high-performance' });
-renderer.setPixelRatio(Math.min(devicePixelRatio, 1.6));
+renderer.setPixelRatio(Math.min(devicePixelRatio, mobil ? 1.25 : 1.6));
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.05;
@@ -304,11 +290,10 @@ function groesse() {
   renderer.setSize(w, h, false); kamera.aspect = w / h;
   kamera.fov = w < 560 ? 44 : 34; kamera.updateProjectionMatrix();
 }
-new ResizeObserver(groesse).observe(huelle); groesse();
+groesse();
 const maus = { x: 0, y: 0 }, glatt = { x: 0, y: 0 };
 addEventListener('pointermove', (e) => { maus.x = e.clientX / innerWidth - .5; maus.y = e.clientY / innerHeight - .5; }, { passive: true });
 let sichtbar = true;
-const uhr = new THREE.Clock();
 const schilder = [
  ['raeumung',2.4,3.25,2.2], ['betreuung',-3.4,8.6,-2.6],
  ['auto',-6.8,1.45,3.6], ['garten',5.2,2.1,4.6], ['winter',-2.4,.08,8.1]
@@ -339,7 +324,11 @@ function zeichnen(t) {
 let frame=0, letzte=0, elapsed=0;
 
 function bild(now){if(letzte && now-letzte<31){frame=requestAnimationFrame(bild);return}if(letzte)elapsed+=Math.min(now-letzte,100)/1000;letzte=now;zeichnen(elapsed);frame=requestAnimationFrame(bild)}
-function refresh(){cancelAnimationFrame(frame);letzte=0;zeichnen(elapsed);if(!ruhig&&sichtbar&&!document.hidden) frame=requestAnimationFrame(bild)}
+function refresh(){cancelAnimationFrame(frame);letzte=0;if(renderer.getContext().isContextLost())return;zeichnen(elapsed);if(!bewegung.matches&&sichtbar&&!document.hidden) frame=requestAnimationFrame(bild)}
+new ResizeObserver(()=>{groesse();refresh()}).observe(huelle);
+bewegung.addEventListener?.('change',refresh);
+leinwand.addEventListener('webglcontextlost',()=>{cancelAnimationFrame(frame);huelle.classList.remove('bereit')});
+leinwand.addEventListener('webglcontextrestored',()=>{refresh();huelle.classList.add('bereit')});
 new IntersectionObserver(([e])=>{sichtbar=e.isIntersecting;refresh()}).observe(huelle);
 document.addEventListener('visibilitychange',refresh);
 refresh();huelle.classList.add('bereit');
