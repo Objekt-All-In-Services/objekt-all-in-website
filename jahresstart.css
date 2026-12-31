@@ -1,0 +1,32 @@
+.oas-wa,.oas-links a{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:12px 18px;font:700 1rem/1.3 system-ui,sans-serif;text-decoration:none!important;border-radius:12px}
+.oas-wa,.mobile-action-bar a.oas-wa{color:#fff!important;background:#076649!important;-webkit-text-fill-color:white}
+.oas-wa:hover,.mobile-action-bar a.oas-wa:hover{background:#054632!important}
+.oas-photos{margin-block:18px}
+.oas-photos small,.oas-callback small{display:block;font-size:.86rem;line-height:1.55;margin-top:8px;max-width:49ch}
+.oas-callback select{font:inherit;width:100%;max-width:100%;min-height:46px;background:#fff;color:#152f4c;border:1px solid #bbcbd8;padding:10px;border-radius:10px}
+#oas-season[hidden],[data-oas-launch][hidden]{display:none!important}
+#oas-season{background:linear-gradient(112deg,#061932,#0c3958);padding:clamp(24px,4vw,48px) 0;color:white}
+#oas-season .shell,.oas-rating{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:20px}
+#oas-season small{color:#ffdc91;letter-spacing:.13em;text-transform:uppercase;font-weight:750}
+#oas-season h2{color:white;font-size:clamp(1.45rem,3vw,2.1rem);margin:.35em 0;line-height:1.18}
+#oas-season p{margin:0;color:#e3edf8;max-width:55ch;line-height:1.55}
+.oas-links{display:grid;gap:9px}
+.oas-links a{color:white;border:1px solid #bad3eb}
+.oas-links a:first-child{color:#091d35;background:#ffda8a;border-color:#ffda8a}
+.oas-links a:hover{background:white;color:#091d35}
+.oas-rating{padding:24px 0;border-bottom:1px solid #bccee1;color:#102c45}
+.oas-rating strong{font-size:1.2rem}
+.oas-rating small{display:block;margin-top:5px}
+.oas-rating a{color:#0a486c;text-decoration:underline;text-underline-offset:4px;font-weight:700}
+.oas-rating span{color:#986403;letter-spacing:.07em}
+.oas-receipt{padding:15px;background:#effaf4;border:1px solid #8cc6ac;color:#124635!important;border-radius:12px;line-height:1.55}
+.oas-receipt button{display:block;margin-top:10px;font:inherit;color:inherit;cursor:pointer;background:none;text-decoration:underline;border:0;padding:4px}
+@media(max-width:780px){
+ .mobile-action-bar:has(.oas-wa){gap:6px;padding-inline:8px}
+ .mobile-action-bar:has(.oas-wa) a{min-width:0;font-size:clamp(13px,3.8vw,16px);padding-inline:3px;gap:4px;min-height:48px}
+ .mobile-action-bar:has(.oas-wa) svg{display:none}
+ .oas-links{width:100%}
+ .oas-callback select{font-size:16px}
+}
+.oas-callback{min-width:0}.oas-links a:focus-visible,.oas-wa:focus-visible{outline:3px solid #d98b23;outline-offset:3px}
+.oas-review-links{display:flex;align-items:center;gap:4px 20px;flex-wrap:wrap}.oas-review-links a{display:inline-flex;align-items:center;min-height:44px}

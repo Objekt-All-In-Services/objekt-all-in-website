@@ -29,7 +29,7 @@
     hint.before(copy,box);
     copy.addEventListener('click',async()=>{
       if(!form.reportValidity())return;
-      box.value=Array.from(new FormData(form)).filter(([key])=>key!=='website').map(([key,val])=>({name:'Name',email:'E-Mail',phone:'Telefon',message:'Anfrage'}[key]+': '+val)).join('\n');
+      box.value=Array.from(new FormData(form)).filter(([key])=>key!=='website').map(([key,val])=>({name:'Name',email:'E-Mail',phone:'Telefon','Rückruf':'Rückruf',message:'Anfrage'}[key]+': '+val)).join('\n');
       box.hidden=false;
       try{await navigator.clipboard.writeText(box.value);hint.textContent='Text kopiert. Bitte in eine E-Mail an info@objekt-services.com einfügen und absenden.'}
       catch{box.focus();box.select();hint.textContent='Bitte den markierten Text kopieren und an info@objekt-services.com senden.'}
