@@ -36,6 +36,17 @@
     });
     form.addEventListener('input',()=>{box.hidden=true;box.value='';hint.textContent='* Pflichtfelder.'});
     form.hidden=false;
+    const templates={"objektbetreuung-gerbstedt":"Ich möchte ein Angebot für die Objektbetreuung.\nOrt und Art des Objekts: \nGewünschte Arbeiten: \nEinmalig oder regelmäßig: \nBeginn und Zeitfenster: ","treppenhausreinigung-hettstedt":"Ich möchte die Treppenhausreinigung in Hettstedt anfragen.\nAnzahl der Eingänge und Etagen: \nFlächen und Bodenbeläge: \nGewünschter Rhythmus und Beginn: ","wohnungsraeumung-halle-saale":"Ich möchte eine Wohnungsräumung in Halle (Saale) anfragen.\nWohnfläche, Etage und Aufzug: \nNebenräume und Umfang: \nZugang ab und Übergabe bis: ","bueroreinigung-bernburg":"Ich möchte Büroreinigung in Bernburg (Saale) anfragen.\nFläche und Bodenbeläge: \nBüros und Sanitärbereiche: \nWochentage, Zeitfenster und Beginn: "};
+    const offer=new URLSearchParams(location.search).get('angebot');
+    if(Object.hasOwn(templates,offer)&&!form.elements.message.value){
+      form.elements.message.value=templates[offer];
+      const field=form.elements.message;
+      field.rows=7;
+      const check=()=>field.setCustomValidity(field.value.trim()===templates[offer].trim()?'Bitte ergänzen Sie die Vorlage mit Ihren Angaben.':'');
+      field.addEventListener('input',check);
+      check();
+      form.style.scrollMarginTop='6rem';
+    }
     form.addEventListener('submit', event => {
       event.preventDefault();
       if (!form.reportValidity()) return;
